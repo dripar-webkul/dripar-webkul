@@ -1,0 +1,650 @@
+{
+  "username": "dripar-webkul",
+  "updated_at": "2026-12-10 10:29:58 UTC",
+  "today_date": "2026-12-10",
+  "today": {
+    "commits": 0,
+    "prs_opened": 0,
+    "pr_reviews": 2,
+    "issues": 0,
+    "prs_merged": 0
+  },
+  "week": {
+    "commits": 5,
+    "prs_opened": 0,
+    "pr_reviews": 16,
+    "issues": 0,
+    "contributions": 21,
+    "days": [
+      {
+        "date": "2026-12-04",
+        "contributionCount": 9
+      },
+      {
+        "date": "2026-12-05",
+        "contributionCount": 0
+      },
+      {
+        "date": "2026-12-06",
+        "contributionCount": 0
+      },
+      {
+        "date": "2026-12-07",
+        "contributionCount": 10
+      },
+      {
+        "date": "2026-12-08",
+        "contributionCount": 0
+      },
+      {
+        "date": "2026-12-09",
+        "contributionCount": 0
+      },
+      {
+        "date": "2026-12-10",
+        "contributionCount": 2
+      }
+    ],
+    "prs_merged": 5
+  },
+  "month": {
+    "contributions": 128
+  },
+  "overall": {
+    "total_contributions": 464,
+    "year_commits": 196,
+    "year_prs": 151,
+    "year_reviews": 108,
+    "repositories": 14,
+    "owned_source_repos": 1,
+    "owned_fork_repos": 13,
+    "contributed_repos": 8,
+    "tracked_repos_count": 22,
+    "total_stars": 1,
+    "followers": 3,
+    "following": 2,
+    "current_streak": 1,
+    "longest_streak": 5,
+    "best_day": {
+      "date": "2026-11-19",
+      "contributionCount": 22
+    },
+    "commits": 366,
+    "pull_requests": 159,
+    "merged_prs": 148,
+    "open_prs": 5,
+    "closed_unmerged_prs": 6,
+    "merge_rate": 93.1,
+    "issues": 0,
+    "pull_shark_tier": "x3"
+  },
+  "top_repos": [
+    {
+      "name": "unopim/unopim",
+      "url": "https://github.com/unopim/unopim",
+      "language": "PHP",
+      "stars": 11224,
+      "forks": 202,
+      "pushed_at": "2026-12-10",
+      "commits": 79,
+      "prs": 113,
+      "reviews": 102,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 294
+    },
+    {
+      "name": "unopim/bagisto-connector",
+      "url": "https://github.com/unopim/bagisto-connector",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 5,
+      "pushed_at": "2026-11-27",
+      "commits": 46,
+      "prs": 8,
+      "reviews": 1,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 55
+    },
+    {
+      "name": "unopim/n8n-nodes-unopim",
+      "url": "https://github.com/unopim/n8n-nodes-unopim",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 1,
+      "pushed_at": "2026-12-01",
+      "commits": 24,
+      "prs": 8,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 32
+    },
+    {
+      "name": "unopim/docs-extensions",
+      "url": "https://github.com/unopim/docs-extensions",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 11,
+      "pushed_at": "2026-12-02",
+      "commits": 14,
+      "prs": 13,
+      "reviews": 4,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 31
+    },
+    {
+      "name": "unopim/user-guide",
+      "url": "https://github.com/unopim/user-guide",
+      "language": "Vue",
+      "stars": 1,
+      "forks": 9,
+      "pushed_at": "2026-11-27",
+      "commits": 15,
+      "prs": 4,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 19
+    },
+    {
+      "name": "unopim/bagisto-rest-api",
+      "url": "https://github.com/unopim/bagisto-rest-api",
+      "language": "PHP",
+      "stars": 1,
+      "forks": 7,
+      "pushed_at": "2026-11-27",
+      "commits": 13,
+      "prs": 5,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 18
+    },
+    {
+      "name": "dripar-webkul/dripar-webkul",
+      "url": "https://github.com/dripar-webkul/dripar-webkul",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-09",
+      "commits": 5,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": false,
+      "total_activity": 5
+    },
+    {
+      "name": "unopim/master-data-management",
+      "url": "https://github.com/unopim/master-data-management",
+      "language": "PHP",
+      "stars": 1,
+      "forks": 1,
+      "pushed_at": "2026-12-08",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 1,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 1
+    }
+  ],
+  "tracked_repos": [
+    {
+      "name": "unopim/unopim",
+      "url": "https://github.com/unopim/unopim",
+      "language": "PHP",
+      "stars": 11224,
+      "forks": 202,
+      "pushed_at": "2026-12-10",
+      "commits": 79,
+      "prs": 113,
+      "reviews": 102,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 294
+    },
+    {
+      "name": "unopim/bagisto-connector",
+      "url": "https://github.com/unopim/bagisto-connector",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 5,
+      "pushed_at": "2026-11-27",
+      "commits": 46,
+      "prs": 8,
+      "reviews": 1,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 55
+    },
+    {
+      "name": "unopim/n8n-nodes-unopim",
+      "url": "https://github.com/unopim/n8n-nodes-unopim",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 1,
+      "pushed_at": "2026-12-01",
+      "commits": 24,
+      "prs": 8,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 32
+    },
+    {
+      "name": "unopim/docs-extensions",
+      "url": "https://github.com/unopim/docs-extensions",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 11,
+      "pushed_at": "2026-12-02",
+      "commits": 14,
+      "prs": 13,
+      "reviews": 4,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 31
+    },
+    {
+      "name": "unopim/user-guide",
+      "url": "https://github.com/unopim/user-guide",
+      "language": "Vue",
+      "stars": 1,
+      "forks": 9,
+      "pushed_at": "2026-11-27",
+      "commits": 15,
+      "prs": 4,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 19
+    },
+    {
+      "name": "unopim/bagisto-rest-api",
+      "url": "https://github.com/unopim/bagisto-rest-api",
+      "language": "PHP",
+      "stars": 1,
+      "forks": 7,
+      "pushed_at": "2026-11-27",
+      "commits": 13,
+      "prs": 5,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 18
+    },
+    {
+      "name": "dripar-webkul/dripar-webkul",
+      "url": "https://github.com/dripar-webkul/dripar-webkul",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-09",
+      "commits": 5,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": false,
+      "total_activity": 5
+    },
+    {
+      "name": "unopim/master-data-management",
+      "url": "https://github.com/unopim/master-data-management",
+      "language": "PHP",
+      "stars": 1,
+      "forks": 1,
+      "pushed_at": "2026-12-08",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 1,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 1
+    },
+    {
+      "name": "dripar-webkul/unopim",
+      "url": "https://github.com/dripar-webkul/unopim",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-10",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/n8n-nodes-unopim",
+      "url": "https://github.com/dripar-webkul/n8n-nodes-unopim",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-01",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/unopim-docs",
+      "url": "https://github.com/dripar-webkul/unopim-docs",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-26",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/docs-extensions",
+      "url": "https://github.com/dripar-webkul/docs-extensions",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-05",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "unopim/unopim-ghsa-4q6f-m758-2hv6",
+      "url": "https://github.com/unopim/unopim-ghsa-4q6f-m758-2hv6",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-10-30",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": false,
+      "is_fork": false,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/bagisto-connector",
+      "url": "https://github.com/dripar-webkul/bagisto-connector",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-09-17",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/unopim-digital-asset-management",
+      "url": "https://github.com/dripar-webkul/unopim-digital-asset-management",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-09-09",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/unopim-mcp",
+      "url": "https://github.com/dripar-webkul/unopim-mcp",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-08-21",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/shopify-connector",
+      "url": "https://github.com/dripar-webkul/shopify-connector",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-08-12",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/bagisto-rest-api",
+      "url": "https://github.com/dripar-webkul/bagisto-rest-api",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-08-12",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/bagisto",
+      "url": "https://github.com/dripar-webkul/bagisto",
+      "language": "PHP",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-08-11",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/agent-skills",
+      "url": "https://github.com/dripar-webkul/agent-skills",
+      "language": "Shell",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-07-31",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/user-guide",
+      "url": "https://github.com/dripar-webkul/user-guide",
+      "language": "Vue",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-05-26",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    },
+    {
+      "name": "dripar-webkul/bagisto-docs",
+      "url": "https://github.com/dripar-webkul/bagisto-docs",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2025-09-12",
+      "commits": 0,
+      "prs": 0,
+      "reviews": 0,
+      "is_owned": true,
+      "is_fork": true,
+      "total_activity": 0
+    }
+  ],
+  "recent_prs": [
+    {
+      "title": "fix: test credentials against a core endpoint so they pass without the connector",
+      "url": "https://github.com/unopim/n8n-nodes-unopim/pull/8",
+      "state": "MERGED",
+      "repo": "unopim/n8n-nodes-unopim",
+      "created_at": "2026-12-01",
+      "merged_at": "2026-12-01"
+    },
+    {
+      "title": "fix(core): show the stored currency symbol instead of the ISO code",
+      "url": "https://github.com/unopim/unopim/pull/1012",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-27",
+      "merged_at": "2026-12-02"
+    },
+    {
+      "title": "fix(data-transfer): resolve post-import completeness skus in chunks",
+      "url": "https://github.com/unopim/unopim/pull/1010",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-27",
+      "merged_at": "2026-12-02"
+    },
+    {
+      "title": "fix(admin): show the platform hint in the magic ai translation settings",
+      "url": "https://github.com/unopim/unopim/pull/1009",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-27",
+      "merged_at": "2026-12-03"
+    },
+    {
+      "title": " fix(admin-api): roll back a product create that fails part way ",
+      "url": "https://github.com/unopim/unopim/pull/1007",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-27",
+      "merged_at": "2026-12-07"
+    },
+    {
+      "title": "fix(data-transfer): add Run Again to completed export jobs in the job tracker",
+      "url": "https://github.com/unopim/unopim/pull/1002",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-27",
+      "merged_at": "2026-12-04"
+    },
+    {
+      "title": "fix(ai-agent): cut system prompt text by characters, not bytes",
+      "url": "https://github.com/unopim/unopim/pull/996",
+      "state": "OPEN",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-26",
+      "merged_at": null
+    },
+    {
+      "title": "fix(ai-agent): pick current image models and skip retired ones",
+      "url": "https://github.com/unopim/unopim/pull/995",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-26",
+      "merged_at": "2026-12-07"
+    },
+    {
+      "title": "fix(webhook): mask header values and URL credentials in webhook history",
+      "url": "https://github.com/unopim/unopim/pull/994",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-26",
+      "merged_at": "2026-12-04"
+    },
+    {
+      "title": "fix(integrations): only regenerate the secret of an integration owned by an api user",
+      "url": "https://github.com/unopim/unopim/pull/985",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-25",
+      "merged_at": "2026-12-07"
+    },
+    {
+      "title": "fix(datagrid): limit sort, page size and productIds to what each grid supports",
+      "url": "https://github.com/unopim/unopim/pull/984",
+      "state": "OPEN",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-25",
+      "merged_at": null
+    },
+    {
+      "title": "fix(admin-api): create simple product when the parent key is omitted",
+      "url": "https://github.com/unopim/unopim/pull/979",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-24",
+      "merged_at": "2026-11-26"
+    },
+    {
+      "title": "fix(data-transfer): validate rows from crashed or short-read parallel import workers instead of marking them valid",
+      "url": "https://github.com/unopim/unopim/pull/978",
+      "state": "MERGED",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-24",
+      "merged_at": "2026-12-03"
+    },
+    {
+      "title": "fix(admin-api): split passport redact and reinstate permissions and refuse API publishes the admin refuses",
+      "url": "https://github.com/unopim/unopim/pull/977",
+      "state": "OPEN",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-24",
+      "merged_at": null
+    },
+    {
+      "title": "fix(api): append product gallery uploads instead of replacing them",
+      "url": "https://github.com/unopim/unopim/pull/970",
+      "state": "OPEN",
+      "repo": "unopim/unopim",
+      "created_at": "2026-11-23",
+      "merged_at": null
+    }
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "percentage": 79,
+      "bytes": 9812
+    },
+    {
+      "name": "Shell",
+      "percentage": 21,
+      "bytes": 2658
+    }
+  ],
+  "daily_history": [
+    {
+      "date": "2026-12-10",
+      "commits": 0,
+      "prs_opened": 0,
+      "prs_merged": 0,
+      "pr_reviews": 2,
+      "total_merged_prs": 148,
+      "total_commits": 366
+    }
+  ]
+}

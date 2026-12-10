@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git &amp; PR Analytics Tracker — @dripar-webkul</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --purple: #a371f7;
+      --orange: #d29922;
+      --red: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-value { font-size: 1.9rem; font-weight: 700; margin: 6px 0 4px; }
+    .card-sub { color: var(--muted); font-size: 0.82rem; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .section-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 150px;
+      padding-top: 16px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 42px;
+      background: linear-gradient(180deg, var(--accent), #1f6feb);
+      border-radius: 6px 6px 2px 2px;
+      min-height: 4px;
+    }
+    .bar-count { font-size: 0.78rem; color: var(--text); font-weight: 600; }
+    .bar-date { font-size: 0.72rem; color: var(--muted); }
+    .lang-row, .repo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+      font-size: 0.9rem;
+    }
+    .lang-row:last-child, .repo-row:last-child { border-bottom: none; }
+    .progress-wrap {
+      flex: 1;
+      height: 8px;
+      background: #21262d;
+      border-radius: 99px;
+      margin: 0 12px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 99px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.6);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-merged { background: rgba(163, 113, 247, 0.18); color: var(--purple); }
+    .badge-open { background: rgba(63, 185, 80, 0.18); color: var(--green); }
+    .badge-closed { background: rgba(248, 81, 73, 0.18); color: var(--red); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .pill {
+      background: #21262d;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .error { color: var(--red); padding: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Git &amp; PR Analytics Tracker</h1>
+        <div class="subtitle" id="meta-line">Loading analytics...</div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="./README.md">View README.md</a>
+        <button class="btn" onclick="loadAnalytics()">Refresh</button>
+      </div>
+    </header>
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+    async function loadAnalytics() {
+      const content = document.getElementById("content");
+      try {
+        const res = await fetch(`./analytics.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        content.innerHTML = `<div class="card error">Failed to load analytics.json (${err.message}). Run <code>python3 git_tracker.py</code> first.</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render(data) {
+      const td = data.today;
+      const wk = data.week;
+      const ov = data.overall;
+      document.getElementById("meta-line").textContent =
+        `@${data.username} • Today: ${data.today_date} • Last updated: ${data.updated_at}`;
+
+      const maxDay = Math.max(1, ...wk.days.map(d => d.contributionCount));
+      const barsHtml = wk.days.map(d => {
+        const pct = Math.max(4, Math.round((d.contributionCount / maxDay) * 100));
+        return `
+          <div class="bar-col">
+            <div class="bar-count">${d.contributionCount}</div>
+            <div class="bar-fill" style="height:${pct}%"></div>
+            <div class="bar-date">${d.date.slice(5)}</div>
+          </div>`;
+      }).join("");
+
+      const langsHtml = (data.languages || []).map(l => `
+        <div class="lang-row">
+          <span style="min-width:90px">${escapeHtml(l.name)}</span>
+          <div class="progress-wrap"><div class="progress-fill" style="width:${l.percentage}%"></div></div>
+          <span>${l.percentage}%</span>
+        </div>`).join("");
+
+      const reposHtml = (data.tracked_repos || data.top_repos || []).map(r => {
+        const typeLabel = r.is_owned ? (r.is_fork ? "Fork" : "Owned") : "Contributed";
+        return `
+          <tr>
+            <td><a href="${escapeHtml(r.url)}" target="_blank" rel="noreferrer">${escapeHtml(r.name)}</a></td>
+            <td>${escapeHtml(typeLabel)}</td>
+            <td>${escapeHtml(r.language || "—")}</td>
+            <td><strong>${r.commits ?? 0}</strong></td>
+            <td>${r.prs ?? 0}</td>
+            <td>${r.reviews ?? 0}</td>
+            <td>${r.stars ?? 0}</td>
+            <td>${escapeHtml(r.pushed_at || "—")}</td>
+          </tr>`;
+      }).join("");
+
+      const prsHtml = (data.recent_prs || []).slice(0, 10).map(pr => {
+        const cls = pr.state === "MERGED" ? "badge-merged" : (pr.state === "OPEN" ? "badge-open" : "badge-closed");
+        return `
+          <tr>
+            <td><a href="${escapeHtml(pr.url)}" target="_blank" rel="noreferrer">${escapeHtml(pr.title)}</a></td>
+            <td><code>${escapeHtml(pr.repo)}</code></td>
+            <td><span class="badge ${cls}">${escapeHtml(pr.state)}</span></td>
+            <td>${escapeHtml(pr.created_at)}</td>
+            <td>${pr.merged_at ? escapeHtml(pr.merged_at) : "—"}</td>
+          </tr>`;
+      }).join("");
+
+      document.getElementById("content").innerHTML = `
+        <div class="grid">
+          <div class="card">
+            <div class="card-label">Today's Commits</div>
+            <div class="card-value" style="color:var(--accent)">${td.commits}</div>
+            <div class="card-sub">Last 7 days: ${wk.commits} • Total: ${ov.commits}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Today's PRs Merged</div>
+            <div class="card-value" style="color:var(--purple)">${td.prs_merged}</div>
+            <div class="card-sub">Last 7 days: ${wk.prs_merged} • Total: ${ov.merged_prs} / ${ov.pull_requests}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Today's PRs &amp; Reviews</div>
+            <div class="card-value" style="color:var(--green)">${td.prs_opened} / ${td.pr_reviews}</div>
+            <div class="card-sub">Opened / Reviewed today • 7d: ${wk.prs_opened} / ${wk.pr_reviews}</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Contribution Streak</div>
+            <div class="card-value" style="color:var(--orange)">${ov.current_streak}d</div>
+            <div class="card-sub">Longest: ${ov.longest_streak}d • 12m total: ${ov.total_contributions}</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="section-title">Last 7 Days Contributions (${wk.contributions} total)</div>
+            <div class="bars">${barsHtml}</div>
+          </div>
+          <div class="card">
+            <div class="section-title">PR &amp; Git Summary</div>
+            <div class="pill-row">
+              <div class="pill">Merge Rate: <strong>${ov.merge_rate}%</strong></div>
+              <div class="pill">Merged PRs: <strong>${ov.merged_prs}</strong></div>
+              <div class="pill">Open PRs: <strong>${ov.open_prs}</strong></div>
+              <div class="pill">Closed Unmerged: <strong>${ov.closed_unmerged_prs}</strong></div>
+              <div class="pill">Pull Shark: <strong>${escapeHtml(ov.pull_shark_tier)}</strong></div>
+              <div class="pill">30d Contributions: <strong>${data.month.contributions}</strong></div>
+              <div class="pill">Best Day: <strong>${ov.best_day.date} (${ov.best_day.contributionCount})</strong></div>
+              <div class="pill">Owned / Contributed Repos: <strong>${ov.repositories} / ${ov.contributed_repos ?? 0}</strong></div>
+              <div class="pill">Tracked Repos: <strong>${ov.tracked_repos_count ?? 0}</strong></div>
+              <div class="pill">Owned Stars: <strong>${ov.total_stars}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div class="section-title">Top Languages</div>
+          ${langsHtml || "<div class='card-sub'>No language data.</div>"}
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div class="section-title">Repository Tracker (Actual Counts — 12 Months)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Type</th>
+                <th>Language</th>
+                <th>Commits</th>
+                <th>PRs</th>
+                <th>Reviews</th>
+                <th>Stars</th>
+                <th>Last Push</th>
+              </tr>
+            </thead>
+            <tbody>${reposHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Recent Pull Requests</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Pull Request</th>
+                <th>Repository</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Merged</th>
+              </tr>
+            </thead>
+            <tbody>${prsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    loadAnalytics();
+  </script>
+</body>
+</html>

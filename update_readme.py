@@ -6,17 +6,53 @@ Fetches live GitHub stats and updates README.md with current data
 
 import os
 import re
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
 import requests
-from datetime import datetime, timedelta
 
 
 class GitHubStatsUpdater:
     def __init__(self):
-        self.token = os.environ.get("GITHUB_TOKEN", "")
-        self.repo = os.environ.get("GITHUB_REPOSITORY", "")
+        self.base_dir = Path(__file__).resolve().parent
+        self.readme_path = self.base_dir / "README.md"
+        self.token = self._resolve_token()
+        self.repo = self._resolve_repository()
         self.username = self.repo.split('/')[0] if '/' in self.repo else ""
-        self.headers = {"Authorization": f"Bearer {self.token}"}
+        self.headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
         self.stats = {}
+
+    def _resolve_token(self):
+        token = os.environ.get("GITHUB_TOKEN", "").strip()
+        if token:
+            return token
+        for gh_bin in ("gh", "/home/users/dripar.gupta/bin/gh"):
+            try:
+                return subprocess.check_output(
+                    [gh_bin, "auth", "token"],
+                    stderr=subprocess.DEVNULL,
+                    text=True,
+                ).strip()
+            except Exception:
+                continue
+        return ""
+
+    def _resolve_repository(self):
+        repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+        if repo:
+            return repo
+        try:
+            remote_url = subprocess.check_output(
+                ["git", "-C", str(self.base_dir), "remote", "get-url", "origin"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+            match = re.search(r"github\.com[:/]([^/]+/[^/.]+?)(?:\.git)?$", remote_url)
+            if match:
+                return match.group(1)
+        except Exception:
+            pass
+        return "dripar-webkul/dripar-webkul"
 
     def fetch_user_stats(self):
         """Fetch basic user statistics via GraphQL"""
@@ -27,8 +63,12 @@ class GitHubStatsUpdater:
               contributionCalendar {
                 totalContributions
               }
+              totalCommitContributions
+              totalPullRequestContributions
+              totalIssueContributions
+              totalPullRequestReviewContributions
             }
-            repositories(first: 100, orderBy: {field: STARGAZERS, direction: DESC}) {
+            repositories(first: 100, ownerAffiliations: OWNER, orderBy: {field: STARGAZERS, direction: DESC}) {
               totalCount
               nodes {
                 stargazers {
@@ -63,6 +103,7 @@ class GitHubStatsUpdater:
             user_data = data.get("data", {}).get("user", {})
             contributions = user_data.get("contributionsCollection", {})
             self.stats["total_contributions"] = contributions.get("contributionCalendar", {}).get("totalContributions", 0)
+            self.stats["pr_reviews"] = contributions.get("totalPullRequestReviewContributions", 0)
             self.stats["followers"] = user_data.get("followers", {}).get("totalCount", 0)
             self.stats["following"] = user_data.get("following", {}).get("totalCount", 0)
 
@@ -179,54 +220,76 @@ class GitHubStatsUpdater:
             return "x1"
         return "(not yet earned)"
 
+    @staticmethod
+    def _replace_section(content, name, body):
+        pattern = rf"<!-- {name}_START -->.*?<!-- {name}_END -->"
+        replacement = f"<!-- {name}_START -->\n{body}\n<!-- {name}_END -->"
+        return re.sub(pattern, replacement, content, flags=re.DOTALL)
+
     def update_readme(self):
         """Read, update, and write README.md"""
         try:
-            with open("README.md", "r", encoding="utf-8") as f:
+            with open(self.readme_path, "r", encoding="utf-8") as f:
                 content = f.read()
 
-            # Replace stat placeholders
-            replacements = {
-                "{{TOTAL_CONTRIBUTIONS}}": str(self.stats.get("total_contributions", 0)),
-                "{{COMMITS}}": str(self.stats.get("commits", 0)),
-                "{{REPOSITORIES}}": str(self.stats.get("repo_count", 0)),
-                "{{TOTAL_STARS}}": str(self.stats.get("total_stars", 0)),
-                "{{FOLLOWERS}}": str(self.stats.get("followers", 0)),
-                "{{FOLLOWING}}": str(self.stats.get("following", 0)),
-                "{{PULL_REQUESTS}}": str(self.stats.get("pull_requests", 0)),
-                "{{ISSUES}}": str(self.stats.get("issues", 0)),
-                "{{MERGED_PRS}}": str(self.stats.get("merged_prs", 0)),
-                "{{PULL_SHARK_TIER}}": str(self.stats.get("pull_shark_tier", "")),
-            }
+            total_contributions = self.stats.get("total_contributions", 0)
+            commits = self.stats.get("commits", 0)
+            repo_count = self.stats.get("repo_count", 0)
+            total_stars = self.stats.get("total_stars", 0)
+            pull_requests = self.stats.get("pull_requests", 0)
+            issues = self.stats.get("issues", 0)
+            followers = self.stats.get("followers", 0)
+            following = self.stats.get("following", 0)
+            pr_reviews = self.stats.get("pr_reviews", 0)
+            merged_prs = self.stats.get("merged_prs", 0)
+            pull_shark_tier = self.stats.get("pull_shark_tier", "")
 
-            for placeholder, value in replacements.items():
-                content = content.replace(placeholder, value)
+            stats_table = "\n".join([
+                "| Metric | Count |",
+                "|--------|-------|",
+                f"| **Total Contributions** | {total_contributions} |",
+                f"| **Commits** | {commits} |",
+                f"| **Repositories** | {repo_count} |",
+                f"| **Stars Received** | {total_stars} |",
+                f"| **Pull Requests** | {pull_requests} |",
+                f"| **Issues Created** | {issues} |",
+                f"| **Followers** | {followers} |",
+                f"| **Following** | {following} |",
+            ])
+            content = self._replace_section(content, "STATS", stats_table)
 
-            # Update languages section
             if self.stats.get("languages"):
                 lang_lines = []
                 for lang in self.stats["languages"]:
-                    bar_length = max(1, lang["percentage"] // 5)  # Scale 0-100 to 0-20
+                    bar_length = max(1, lang["percentage"] // 5)
                     bar = "█" * bar_length + "░" * (20 - bar_length)
                     lang_lines.append(f"- **{lang['name']}** {lang['percentage']}% {bar}")
+                content = self._replace_section(content, "LANGUAGES", "\n".join(lang_lines))
 
-                lang_section = "\n".join(lang_lines)
-                content = re.sub(
-                    r"<!-- LANGUAGES_START -->.*?<!-- LANGUAGES_END -->",
-                    f"<!-- LANGUAGES_START -->\n{lang_section}\n<!-- LANGUAGES_END -->",
-                    content,
-                    flags=re.DOTALL
-                )
+            overview_block = "\n".join([
+                "```",
+                f"Contributions Last Year: {total_contributions}",
+                f"Commits Authored:        {commits}",
+                f"Public Repositories:     {repo_count}",
+                f"Total Stars Earned:      {total_stars}",
+                "```",
+            ])
+            content = self._replace_section(content, "OVERVIEW", overview_block)
 
-            # Add last update timestamp
-            now = datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
-            content = re.sub(
-                r"Last updated:.*",
-                f"Last updated: {now}",
-                content
-            )
+            now_utc = datetime.now(timezone.utc)
+            activity_block = "\n".join([
+                f"**{now_utc.year} Contributions (Last 12 Months)**: {total_contributions} total  ",
+                f"**Notable**: {pull_requests} PRs | {pr_reviews} PR Reviews | {issues} Issues Created",
+            ])
+            content = self._replace_section(content, "ACTIVITY", activity_block)
 
-            with open("README.md", "w", encoding="utf-8") as f:
+            achievements_block = f"- 🦈 **Pull Shark {pull_shark_tier}** — {merged_prs} pull requests successfully merged"
+            content = self._replace_section(content, "ACHIEVEMENTS", achievements_block)
+
+            timestamp = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
+            content = self._replace_section(content, "UPDATED", f"Last updated: {timestamp}")
+
+            with open(self.readme_path, "w", encoding="utf-8") as f:
                 f.write(content)
 
             print("✅ README.md updated successfully!")

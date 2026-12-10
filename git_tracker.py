@@ -1,0 +1,540 @@
+#!/usr/bin/env python3
+import json
+import os
+import re
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import requests
+
+
+class GitTracker:
+    def __init__(self):
+        self.base_dir = Path(__file__).resolve().parent
+        self.readme_path = self.base_dir / "README.md"
+        self.analytics_path = self.base_dir / "analytics.json"
+        self.token = self._resolve_token()
+        self.repo = self._resolve_repository()
+        self.username = self.repo.split("/")[0] if "/" in self.repo else "dripar-webkul"
+        self.headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
+        self.data = {}
+
+    def _resolve_token(self):
+        token = os.environ.get("GITHUB_TOKEN", "").strip()
+        if token:
+            return token
+        for gh_bin in ("gh", "/home/users/dripar.gupta/bin/gh"):
+            try:
+                return subprocess.check_output(
+                    [gh_bin, "auth", "token"],
+                    stderr=subprocess.DEVNULL,
+                    text=True,
+                ).strip()
+            except Exception:
+                continue
+        return ""
+
+    def _resolve_repository(self):
+        repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+        if repo:
+            return repo
+        try:
+            remote_url = subprocess.check_output(
+                ["git", "-C", str(self.base_dir), "remote", "get-url", "origin"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+            match = re.search(r"github\.com[:/]([^/]+/[^/.]+?)(?:\.git)?$", remote_url)
+            if match:
+                return match.group(1)
+        except Exception:
+            pass
+        return "dripar-webkul/dripar-webkul"
+
+    def _search_count(self, query):
+        url = f"https://api.github.com/search/issues?q={query}"
+        resp = requests.get(url, headers=self.headers, timeout=15)
+        resp.raise_for_status()
+        return resp.json().get("total_count", 0)
+
+    def fetch_graphql_analytics(self):
+        now = datetime.now(timezone.utc)
+        today_str = now.strftime("%Y-%m-%d")
+        today_from = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+        week_from = (now - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+        query = """
+        query($login: String!, $todayFrom: DateTime!, $weekFrom: DateTime!) {
+          user(login: $login) {
+            today: contributionsCollection(from: $todayFrom) {
+              totalCommitContributions
+              totalPullRequestContributions
+              totalPullRequestReviewContributions
+              totalIssueContributions
+            }
+            week: contributionsCollection(from: $weekFrom) {
+              totalCommitContributions
+              totalPullRequestContributions
+              totalPullRequestReviewContributions
+              totalIssueContributions
+            }
+            year: contributionsCollection {
+              totalCommitContributions
+              totalPullRequestContributions
+              totalPullRequestReviewContributions
+              totalIssueContributions
+              contributionCalendar {
+                totalContributions
+                weeks {
+                  contributionDays {
+                    date
+                    contributionCount
+                  }
+                }
+              }
+              commitContributionsByRepository(maxRepositories: 50) {
+                repository {
+                  nameWithOwner
+                  url
+                  stargazerCount
+                  forkCount
+                  primaryLanguage { name }
+                  pushedAt
+                }
+                contributions {
+                  totalCount
+                }
+              }
+              pullRequestContributionsByRepository(maxRepositories: 50) {
+                repository {
+                  nameWithOwner
+                  url
+                  stargazerCount
+                  forkCount
+                  primaryLanguage { name }
+                  pushedAt
+                }
+                contributions {
+                  totalCount
+                }
+              }
+              pullRequestReviewContributionsByRepository(maxRepositories: 50) {
+                repository {
+                  nameWithOwner
+                  url
+                  stargazerCount
+                  forkCount
+                  primaryLanguage { name }
+                  pushedAt
+                }
+                contributions {
+                  totalCount
+                }
+              }
+            }
+            repositories(first: 100, ownerAffiliations: OWNER, orderBy: {field: STARGAZERS, direction: DESC}) {
+              totalCount
+              nodes {
+                nameWithOwner
+                isFork
+                stargazerCount
+                forkCount
+                primaryLanguage { name }
+                pushedAt
+                url
+              }
+            }
+            repositoriesContributedTo(first: 100, contributionTypes: [COMMIT, PULL_REQUEST, PULL_REQUEST_REVIEW]) {
+              totalCount
+              nodes {
+                nameWithOwner
+                stargazerCount
+                forkCount
+                primaryLanguage { name }
+                pushedAt
+                url
+              }
+            }
+            pullRequests(first: 15, orderBy: {field: CREATED_AT, direction: DESC}) {
+              nodes {
+                title
+                url
+                state
+                createdAt
+                mergedAt
+                repository { nameWithOwner }
+              }
+            }
+            followers { totalCount }
+            following { totalCount }
+          }
+        }
+        """
+
+        resp = requests.post(
+            "https://api.github.com/graphql",
+            json={
+                "query": query,
+                "variables": {
+                    "login": self.username,
+                    "todayFrom": today_from,
+                    "weekFrom": week_from,
+                },
+            },
+            headers=self.headers,
+            timeout=20,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        if "errors" in payload:
+            raise RuntimeError(f"GraphQL errors: {payload['errors']}")
+
+        user = payload["data"]["user"]
+        calendar_weeks = user["year"]["contributionCalendar"]["weeks"]
+        days = [d for w in calendar_weeks for d in w["contributionDays"]]
+        days_sorted = sorted(days, key=lambda x: x["date"])
+
+        current_streak = 0
+        for d in reversed(days_sorted):
+            if d["date"] == today_str and d["contributionCount"] == 0:
+                continue
+            if d["contributionCount"] > 0:
+                current_streak += 1
+            else:
+                break
+
+        longest_streak = 0
+        running = 0
+        for d in days_sorted:
+            if d["contributionCount"] > 0:
+                running += 1
+                longest_streak = max(longest_streak, running)
+            else:
+                running = 0
+
+        best_day = max(days_sorted, key=lambda x: x["contributionCount"], default={"date": today_str, "contributionCount": 0})
+        last_7_days = days_sorted[-7:]
+        last_30_total = sum(d["contributionCount"] for d in days_sorted[-30:])
+
+        repos_data = user["repositories"]["nodes"]
+        total_stars = sum(r["stargazerCount"] for r in repos_data)
+        owned_source = sum(1 for r in repos_data if not r["isFork"])
+        owned_forks = sum(1 for r in repos_data if r["isFork"])
+
+        repo_map = {}
+
+        def ensure_repo(repo_node, is_owned=False, is_fork=False):
+            name = repo_node["nameWithOwner"]
+            if name not in repo_map:
+                lang = repo_node.get("primaryLanguage") or {}
+                pushed = repo_node.get("pushedAt") or ""
+                repo_map[name] = {
+                    "name": name,
+                    "url": repo_node["url"],
+                    "language": lang.get("name", "—"),
+                    "stars": repo_node.get("stargazerCount", 0),
+                    "forks": repo_node.get("forkCount", 0),
+                    "pushed_at": pushed[:10] if pushed else "—",
+                    "commits": 0,
+                    "prs": 0,
+                    "reviews": 0,
+                    "is_owned": is_owned,
+                    "is_fork": is_fork,
+                }
+            else:
+                if is_owned:
+                    repo_map[name]["is_owned"] = True
+                    repo_map[name]["is_fork"] = is_fork
+            return repo_map[name]
+
+        for r in repos_data:
+            ensure_repo(r, is_owned=True, is_fork=r["isFork"])
+
+        for r in user["repositoriesContributedTo"]["nodes"]:
+            ensure_repo(r)
+
+        for item in user["year"]["commitContributionsByRepository"]:
+            entry = ensure_repo(item["repository"])
+            entry["commits"] = item["contributions"]["totalCount"]
+
+        for item in user["year"]["pullRequestContributionsByRepository"]:
+            entry = ensure_repo(item["repository"])
+            entry["prs"] = item["contributions"]["totalCount"]
+
+        for item in user["year"]["pullRequestReviewContributionsByRepository"]:
+            entry = ensure_repo(item["repository"])
+            entry["reviews"] = item["contributions"]["totalCount"]
+
+        tracked_repos = list(repo_map.values())
+        for r in tracked_repos:
+            r["total_activity"] = r["commits"] + r["prs"] + r["reviews"]
+
+        tracked_repos.sort(key=lambda x: (x["total_activity"], x["pushed_at"]), reverse=True)
+        top_repos = [r for r in tracked_repos if r["total_activity"] > 0]
+
+        recent_prs = [
+            {
+                "title": pr["title"],
+                "url": pr["url"],
+                "state": pr["state"],
+                "repo": pr["repository"]["nameWithOwner"],
+                "created_at": pr["createdAt"][:10],
+                "merged_at": pr["mergedAt"][:10] if pr["mergedAt"] else None,
+            }
+            for pr in user["pullRequests"]["nodes"]
+        ]
+
+        self.data.update({
+            "username": self.username,
+            "updated_at": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "today_date": today_str,
+            "today": {
+                "commits": user["today"]["totalCommitContributions"],
+                "prs_opened": user["today"]["totalPullRequestContributions"],
+                "pr_reviews": user["today"]["totalPullRequestReviewContributions"],
+                "issues": user["today"]["totalIssueContributions"],
+            },
+            "week": {
+                "commits": user["week"]["totalCommitContributions"],
+                "prs_opened": user["week"]["totalPullRequestContributions"],
+                "pr_reviews": user["week"]["totalPullRequestReviewContributions"],
+                "issues": user["week"]["totalIssueContributions"],
+                "contributions": sum(d["contributionCount"] for d in last_7_days),
+                "days": last_7_days,
+            },
+            "month": {
+                "contributions": last_30_total,
+            },
+            "overall": {
+                "total_contributions": user["year"]["contributionCalendar"]["totalContributions"],
+                "year_commits": user["year"]["totalCommitContributions"],
+                "year_prs": user["year"]["totalPullRequestContributions"],
+                "year_reviews": user["year"]["totalPullRequestReviewContributions"],
+                "repositories": user["repositories"]["totalCount"],
+                "owned_source_repos": owned_source,
+                "owned_fork_repos": owned_forks,
+                "contributed_repos": user["repositoriesContributedTo"]["totalCount"],
+                "tracked_repos_count": len(tracked_repos),
+                "total_stars": total_stars,
+                "followers": user["followers"]["totalCount"],
+                "following": user["following"]["totalCount"],
+                "current_streak": current_streak,
+                "longest_streak": longest_streak,
+                "best_day": best_day,
+            },
+            "top_repos": top_repos,
+            "tracked_repos": tracked_repos,
+            "recent_prs": recent_prs,
+        })
+
+    def fetch_search_metrics(self):
+        now = datetime.now(timezone.utc)
+        today_str = now.strftime("%Y-%m-%d")
+        week_str = (now - timedelta(days=6)).strftime("%Y-%m-%d")
+
+        commits_resp = requests.get(
+            f"https://api.github.com/search/commits?q=author:{self.username}",
+            headers=self.headers,
+            timeout=15,
+        )
+        commits_resp.raise_for_status()
+        total_commits = commits_resp.json().get("total_count", 0)
+
+        total_prs = self._search_count(f"author:{self.username}+type:pr")
+        merged_prs = self._search_count(f"author:{self.username}+type:pr+is:merged")
+        open_prs = self._search_count(f"author:{self.username}+type:pr+is:open")
+        closed_unmerged_prs = self._search_count(f"author:{self.username}+type:pr+is:closed+is:unmerged")
+        issues_count = self._search_count(f"author:{self.username}+type:issue")
+        merged_today = self._search_count(f"author:{self.username}+type:pr+is:merged+merged:>={today_str}")
+        merged_week = self._search_count(f"author:{self.username}+type:pr+is:merged+merged:>={week_str}")
+
+        merge_rate = round((merged_prs / total_prs) * 100, 1) if total_prs > 0 else 0.0
+
+        self.data["today"]["prs_merged"] = merged_today
+        self.data["week"]["prs_merged"] = merged_week
+        self.data["overall"].update({
+            "commits": total_commits,
+            "pull_requests": total_prs,
+            "merged_prs": merged_prs,
+            "open_prs": open_prs,
+            "closed_unmerged_prs": closed_unmerged_prs,
+            "merge_rate": merge_rate,
+            "issues": issues_count,
+            "pull_shark_tier": self._pull_shark_tier(merged_prs),
+        })
+
+    def fetch_languages(self, limit=6):
+        resp = requests.get(
+            f"https://api.github.com/users/{self.username}/repos?per_page=100",
+            headers=self.headers,
+            timeout=15,
+        )
+        resp.raise_for_status()
+        repos = resp.json()
+
+        lang_counts = {}
+        for repo in repos:
+            if repo.get("fork"):
+                continue
+            lang_url = repo.get("languages_url", "")
+            if not lang_url:
+                continue
+            lang_resp = requests.get(lang_url, headers=self.headers, timeout=15)
+            lang_resp.raise_for_status()
+            for lang, byte_count in lang_resp.json().items():
+                lang_counts[lang] = lang_counts.get(lang, 0) + byte_count
+
+        sorted_langs = sorted(lang_counts.items(), key=lambda x: x[1], reverse=True)[:limit]
+        total_bytes = sum(c for _, c in sorted_langs)
+
+        self.data["languages"] = [
+            {
+                "name": lang,
+                "percentage": round((byte_count / total_bytes) * 100) if total_bytes > 0 else 0,
+                "bytes": byte_count,
+            }
+            for lang, byte_count in sorted_langs
+        ]
+
+    @staticmethod
+    def _pull_shark_tier(merged_count):
+        if merged_count >= 1024:
+            return "x4"
+        if merged_count >= 128:
+            return "x3"
+        if merged_count >= 16:
+            return "x2"
+        if merged_count >= 2:
+            return "x1"
+        return "(not yet earned)"
+
+    def save_analytics_json(self):
+        history = []
+        if self.analytics_path.exists():
+            try:
+                existing = json.loads(self.analytics_path.read_text(encoding="utf-8"))
+                history = existing.get("daily_history", [])
+            except Exception:
+                history = []
+
+        today_entry = {
+            "date": self.data["today_date"],
+            "commits": self.data["today"]["commits"],
+            "prs_opened": self.data["today"]["prs_opened"],
+            "prs_merged": self.data["today"]["prs_merged"],
+            "pr_reviews": self.data["today"]["pr_reviews"],
+            "total_merged_prs": self.data["overall"]["merged_prs"],
+            "total_commits": self.data["overall"]["commits"],
+        }
+        history = [h for h in history if h.get("date") != today_entry["date"]]
+        history.append(today_entry)
+        history = sorted(history, key=lambda x: x["date"])[-90:]
+
+        output = dict(self.data)
+        output["daily_history"] = history
+        self.analytics_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+
+    @staticmethod
+    def _replace_section(content, name, body):
+        pattern = rf"<!-- {name}_START -->.*?<!-- {name}_END -->"
+        replacement = f"<!-- {name}_START -->\n{body}\n<!-- {name}_END -->"
+        return re.sub(pattern, replacement, content, flags=re.DOTALL)
+
+    def update_readme(self):
+        content = self.readme_path.read_text(encoding="utf-8")
+        ov = self.data["overall"]
+        td = self.data["today"]
+        wk = self.data["week"]
+
+        stats_table = "\n".join([
+            "| Metric | Count |",
+            "|--------|-------|",
+            f"| **Total Contributions** | {ov['total_contributions']} |",
+            f"| **Commits** | {ov['commits']} |",
+            f"| **Repositories** | {ov['repositories']} owned ({ov['owned_source_repos']} source, {ov['owned_fork_repos']} forks) • {ov['contributed_repos']} contributed |",
+            f"| **Stars Received** | {ov['total_stars']} |",
+            f"| **Pull Requests** | {ov['pull_requests']} ({ov['merged_prs']} merged, {ov['merge_rate']}%) |",
+            f"| **Issues Created** | {ov['issues']} |",
+            f"| **Followers** | {ov['followers']} |",
+            f"| **Following** | {ov['following']} |",
+        ])
+        content = self._replace_section(content, "STATS", stats_table)
+
+        tracker_lines = [
+            "| Window | Commits | PRs Opened | PRs Merged | PR Reviews | Total Activity |",
+            "|--------|---------|------------|------------|------------|----------------|",
+            f"| **Today ({self.data['today_date']})** | {td['commits']} | {td['prs_opened']} | {td['prs_merged']} | {td['pr_reviews']} | {td['commits'] + td['prs_opened'] + td['pr_reviews'] + td['issues']} |",
+            f"| **Last 7 Days** | {wk['commits']} | {wk['prs_opened']} | {wk['prs_merged']} | {wk['pr_reviews']} | {wk['contributions']} |",
+            f"| **Last 30 Days** | — | — | — | — | {self.data['month']['contributions']} |",
+            "",
+            f"- 🔥 **Current Streak:** {ov['current_streak']} day(s) | 🏆 **Longest Streak:** {ov['longest_streak']} day(s) | ⭐ **Best Day:** {ov['best_day']['date']} ({ov['best_day']['contributionCount']} contributions)",
+            f"- 🔀 **PR Breakdown:** {ov['merged_prs']} Merged | {ov['open_prs']} Open | {ov['closed_unmerged_prs']} Closed (Unmerged) | **{ov['merge_rate']}% Merge Rate**",
+        ]
+        content = self._replace_section(content, "TRACKER", "\n".join(tracker_lines))
+
+        if self.data.get("languages"):
+            lang_lines = []
+            for lang in self.data["languages"]:
+                bar_length = max(1, lang["percentage"] // 5)
+                bar = "█" * bar_length + "░" * (20 - bar_length)
+                lang_lines.append(f"- **{lang['name']}** {lang['percentage']}% {bar}")
+            content = self._replace_section(content, "LANGUAGES", "\n".join(lang_lines))
+
+        overview_block = "\n".join([
+            "```",
+            f"Contributions Last Year: {ov['total_contributions']}",
+            f"Commits Authored:        {ov['commits']}",
+            f"PRs Merged / Total:      {ov['merged_prs']} / {ov['pull_requests']} ({ov['merge_rate']}%)",
+            f"Public Repositories:     {ov['repositories']}",
+            f"Total Stars Earned:      {ov['total_stars']}",
+            "```",
+        ])
+        content = self._replace_section(content, "OVERVIEW", overview_block)
+
+        now_year = datetime.now(timezone.utc).year
+        activity_block = "\n".join([
+            f"**{now_year} Contributions (Last 12 Months)**: {ov['total_contributions']} total  ",
+            f"**Notable**: {ov['pull_requests']} PRs ({ov['merged_prs']} merged) | {ov['year_reviews']} PR Reviews | {ov['issues']} Issues Created",
+        ])
+        content = self._replace_section(content, "ACTIVITY", activity_block)
+
+        achievements_block = f"- 🦈 **Pull Shark {ov['pull_shark_tier']}** — {ov['merged_prs']} pull requests successfully merged"
+        content = self._replace_section(content, "ACHIEVEMENTS", achievements_block)
+
+        repo_lines = [
+            f"Tracking **{ov['tracked_repos_count']}** repositories (**{ov['repositories']}** owned, **{ov['contributed_repos']}** contributed to in last 12 months):",
+            "",
+            "| Repository | Language | Commits | PRs | Reviews | Stars | Last Push |",
+            "|------------|----------|---------|-----|---------|-------|-----------|",
+        ]
+        for repo in self.data.get("tracked_repos", [])[:15]:
+            repo_lines.append(
+                f"| [{repo['name']}]({repo['url']}) | {repo['language']} | {repo['commits']} | {repo['prs']} | {repo['reviews']} | {repo['stars']} | {repo['pushed_at']} |"
+            )
+        content = self._replace_section(content, "REPOS", "\n".join(repo_lines))
+
+        pr_lines = [
+            "| Pull Request | Repository | Status | Created |",
+            "|--------------|------------|--------|---------|",
+        ]
+        for pr in self.data.get("recent_prs", [])[:5]:
+            badge = "🟣 MERGED" if pr["state"] == "MERGED" else ("🟢 OPEN" if pr["state"] == "OPEN" else "🔴 CLOSED")
+            title = pr["title"].replace("|", "\\|")
+            pr_lines.append(f"| [{title}]({pr['url']}) | `{pr['repo']}` | {badge} | {pr['created_at']} |")
+        content = self._replace_section(content, "PRS", "\n".join(pr_lines))
+
+        content = self._replace_section(content, "UPDATED", f"Last updated: {self.data['updated_at']}")
+        self.readme_path.write_text(content, encoding="utf-8")
+
+    def run(self):
+        print(f"🔄 Running Git & PR Tracker for @{self.username}...")
+        self.fetch_graphql_analytics()
+        self.fetch_search_metrics()
+        self.fetch_languages()
+        self.save_analytics_json()
+        self.update_readme()
+        print("✅ Tracker updated analytics.json and README.md!")
+
+
+if __name__ == "__main__":
+    GitTracker().run()
