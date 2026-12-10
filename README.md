@@ -9,8 +9,8 @@
 <br/>
 
 <!-- BADGES_START -->
-![Contributions](https://img.shields.io/badge/Contributions-465-58a6ff?style=for-the-badge&logo=github)
-![Commits](https://img.shields.io/badge/Commits-367-2ea043?style=for-the-badge&logo=git)
+![Contributions](https://img.shields.io/badge/Contributions-466-58a6ff?style=for-the-badge&logo=github)
+![Commits](https://img.shields.io/badge/Commits-368-2ea043?style=for-the-badge&logo=git)
 ![Merged PRs](https://img.shields.io/badge/Merged%20PRs-148%20(93.1%25)-a371f7?style=for-the-badge&logo=github)
 ![Pull Shark](https://img.shields.io/badge/Pull%20Shark-x3-d29922?style=for-the-badge&logo=githubsponsors)
 ![Followers](https://img.shields.io/badge/Followers-3-f778ba?style=for-the-badge&logo=github)
@@ -34,9 +34,9 @@
 <!-- TRACKER_START -->
 | Window | Commits | PRs Opened | PRs Merged | PR Reviews | Total Activity |
 |:-------|:-------:|:----------:|:----------:|:----------:|:--------------:|
-| **Today (`2026-12-10`)** | 1 | 0 | 0 | 2 | 3 |
-| **Last 7 Days** | 6 | 0 | 5 | 16 | 22 |
-| **Last 30 Days** | — | — | — | — | 129 |
+| **Today (`2026-12-10`)** | 2 | 0 | 0 | 2 | 4 |
+| **Last 7 Days** | 7 | 0 | 5 | 16 | 23 |
+| **Last 30 Days** | — | — | — | — | 130 |
 
 > 🔥 **Current Streak:** `1 day(s)` &nbsp;|&nbsp; 🏆 **Longest Streak:** `5 day(s)` &nbsp;|&nbsp; ⭐ **Best Day:** `2026-11-19` (`22` contributions)
 <!-- TRACKER_END -->
@@ -46,16 +46,15 @@
 ## 📊 GitHub Stats & Activity
 
 <!-- STATS_START -->
-| Metric | Count |
-|--------|-------|
-| **Total Contributions** | 0 |
-| **Commits** | 367 |
-| **Repositories** | 0 |
-| **Stars Received** | 0 |
-| **Pull Requests** | 159 |
-| **Issues Created** | 0 |
-| **Followers** | 0 |
-| **Following** | 0 |
+| Metric | Count | Details |
+|--------|-------|---------|
+| **Total Contributions** | **466** | Last 12 months |
+| **Total Commits** | **368** | 198 in last 12 months |
+| **Pull Requests** | **159** | 148 merged (93.1%) • 5 open |
+| **PR Reviews** | **108** | Last 12 months |
+| **Repositories** | **22** | 14 owned (1 source, 13 forks) • 8 contributed |
+| **Stars Received** | **1** | Across owned repositories |
+| **Followers / Following** | **3 / 2** | GitHub network |
 <!-- STATS_END -->
 
 <details>
@@ -63,17 +62,18 @@
 <br/>
 
 <!-- OVERVIEW_START -->
-```
-Contributions Last Year: 0
-Commits Authored:        367
-Public Repositories:     0
-Total Stars Earned:      0
+```text
+Contributions Last Year: 466
+Commits Authored:        368
+PRs Merged / Total:      148 / 159 (93.1%)
+Tracked Repositories:    22 (14 owned, 8 contributed)
+Owned Stars Earned:      1
 ```
 <!-- OVERVIEW_END -->
 
 <!-- ACTIVITY_START -->
-**2026 Contributions (Last 12 Months)**: 0 total  
-**Notable**: 159 PRs | 0 PR Reviews | 0 Issues Created
+**2026 Contributions (Last 12 Months):** `466` total  
+**Notable:** `159` PRs (`148` merged) • `108` PR Reviews • `0` Issues Created
 <!-- ACTIVITY_END -->
 
 </details>
@@ -109,7 +109,7 @@ Showing **8** active repositories (out of **22** total tracked: **14** owned, **
 | Repository | Language | Commits | PRs (Merged) | Reviews | Stars | Last Push |
 |:-----------|:---------|:-------:|:------------:|:-------:|:-----:|:---------:|
 | [unopim/bagisto-rest-api](https://github.com/unopim/bagisto-rest-api) | PHP | 13 | 5 (4) | 0 | 1 | 2026-11-27 |
-| [dripar-webkul/dripar-webkul](https://github.com/dripar-webkul/dripar-webkul) | Python | 6 | 0 (0) | 0 | 1 | 2026-12-10 |
+| [dripar-webkul/dripar-webkul](https://github.com/dripar-webkul/dripar-webkul) | Python | 7 | 0 (0) | 0 | 1 | 2026-12-10 |
 | [unopim/master-data-management](https://github.com/unopim/master-data-management) | PHP | 0 | 0 (0) | 1 | 1 | 2026-12-08 |
 
 </details>
@@ -153,12 +153,12 @@ Showing **8** active repositories (out of **22** total tracked: **14** owned, **
 
 <div align="center">
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=dripar-webkul&theme=tokyo-night&hide_border=true&area=true" width="100%" alt="GitHub Activity Graph" />
+<img src="./activity-graph.svg" width="100%" alt="GitHub Activity Graph" />
 
 <br/><br/>
 
 <!-- UPDATED_START -->
-Last updated: 2026-12-10 10:38:12 UTC
+**Last updated:** `2026-12-10 10:39:28 UTC`
 <!-- UPDATED_END -->
 
 *Automatically refreshed with live GitHub data via `git_tracker.py` & GitHub Actions.*

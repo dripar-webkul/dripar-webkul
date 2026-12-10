@@ -13,6 +13,7 @@ class GitTracker:
         self.base_dir = Path(__file__).resolve().parent
         self.readme_path = self.base_dir / "README.md"
         self.analytics_path = self.base_dir / "analytics.json"
+        self.svg_path = self.base_dir / "activity-graph.svg"
         self.token = self._resolve_token()
         self.repo = self._resolve_repository()
         self.username = self.repo.split("/")[0] if "/" in self.repo else "dripar-webkul"
@@ -214,7 +215,8 @@ class GitTracker:
 
         best_day = max(days_sorted, key=lambda x: x["contributionCount"], default={"date": today_str, "contributionCount": 0})
         last_7_days = days_sorted[-7:]
-        last_30_total = sum(d["contributionCount"] for d in days_sorted[-30:])
+        last_30_days = days_sorted[-30:]
+        last_30_total = sum(d["contributionCount"] for d in last_30_days)
 
         repos_data = user["repositories"]["nodes"]
         total_stars = sum(r["stargazerCount"] for r in repos_data)
@@ -306,6 +308,7 @@ class GitTracker:
             },
             "month": {
                 "contributions": last_30_total,
+                "days": last_30_days,
             },
             "overall": {
                 "total_contributions": user["year"]["contributionCalendar"]["totalContributions"],
@@ -581,14 +584,85 @@ class GitTracker:
         content = self._replace_section(content, "UPDATED", f"**Last updated:** `{self.data['updated_at']}`")
         self.readme_path.write_text(content, encoding="utf-8")
 
+    def generate_activity_svg(self):
+        days = self.data.get("month", {}).get("days", [])
+        if not days:
+            return
+        width, height = 900, 280
+        pad_l, pad_r, pad_t, pad_b = 56, 28, 52, 42
+        plot_w = width - pad_l - pad_r
+        plot_h = height - pad_t - pad_b
+        max_val = max(4, max(d["contributionCount"] for d in days))
+        n = len(days)
+        step_x = plot_w / max(1, n - 1)
+
+        points = []
+        for idx, d in enumerate(days):
+            x = round(pad_l + idx * step_x, 1)
+            y = round(pad_t + plot_h - (d["contributionCount"] / max_val) * plot_h, 1)
+            points.append((x, y, d["date"], d["contributionCount"]))
+
+        poly_pts = " ".join(f"{x},{y}" for x, y, _, _ in points)
+        area_pts = f"{points[0][0]},{pad_t + plot_h} {poly_pts} {points[-1][0]},{pad_t + plot_h}"
+
+        grid_lines = []
+        for i in range(5):
+            val = round((max_val * i) / 4)
+            gy = round(pad_t + plot_h - (i / 4) * plot_h, 1)
+            grid_lines.append(
+                f'<line x1="{pad_l}" y1="{gy}" x2="{width - pad_r}" y2="{gy}" stroke="#292e42" stroke-width="1" stroke-dasharray="4 4"/>'
+                f'<text x="{pad_l - 10}" y="{gy + 4}" fill="#7aa2f7" font-size="11" text-anchor="end" font-family="Segoe UI, Ubuntu, sans-serif">{val}</text>'
+            )
+
+        x_labels = []
+        for idx, (x, _, date_str, _) in enumerate(points):
+            if idx % 5 == 0 or idx == n - 1:
+                x_labels.append(
+                    f'<text x="{x}" y="{height - 14}" fill="#7aa2f7" font-size="11" text-anchor="middle" font-family="Segoe UI, Ubuntu, sans-serif">{date_str[5:]}</text>'
+                )
+
+        dots = []
+        for x, y, date_str, count in points:
+            if count > 0:
+                dots.append(
+                    f'<circle cx="{x}" cy="{y}" r="4" fill="#bb9af7" stroke="#1a1b26" stroke-width="1.5">'
+                    f'<title>{date_str}: {count} contributions</title></circle>'
+                )
+
+        total_30 = self.data["month"]["contributions"]
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+  <defs>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7aa2f7" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7aa2f7"/>
+      <stop offset="50%" stop-color="#bb9af7"/>
+      <stop offset="100%" stop-color="#7dcfff"/>
+    </linearGradient>
+  </defs>
+  <rect width="{width}" height="{height}" rx="12" fill="#1a1b26"/>
+  <text x="{pad_l}" y="30" fill="#c0caf5" font-size="16" font-weight="700" font-family="Segoe UI, Ubuntu, sans-serif">@{self.username} — Last 30 Days Contribution Activity ({total_30} total)</text>
+  {''.join(grid_lines)}
+  <polygon points="{area_pts}" fill="url(#areaGrad)"/>
+  <polyline points="{poly_pts}" fill="none" stroke="url(#lineGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2000" stroke-dashoffset="2000">
+    <animate attributeName="stroke-dashoffset" from="2000" to="0" dur="1.6s" fill="freeze"/>
+  </polyline>
+  {''.join(dots)}
+  {''.join(x_labels)}
+</svg>"""
+        self.svg_path.write_text(svg, encoding="utf-8")
+
     def run(self):
         print(f"🔄 Running Git & PR Tracker for @{self.username}...")
         self.fetch_graphql_analytics()
         self.fetch_search_metrics()
         self.fetch_languages()
         self.save_analytics_json()
+        self.generate_activity_svg()
         self.update_readme()
-        print("✅ Tracker updated analytics.json and README.md!")
+        print("✅ Tracker updated analytics.json, activity-graph.svg, and README.md!")
 
 
 if __name__ == "__main__":
