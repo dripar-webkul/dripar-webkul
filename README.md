@@ -46,15 +46,16 @@
 ## 📊 GitHub Stats & Activity
 
 <!-- STATS_START -->
-| Metric | Count | Details |
-|--------|-------|---------|
-| **Total Contributions** | **465** | Last 12 months |
-| **Total Commits** | **367** | 197 in last 12 months |
-| **Pull Requests** | **159** | 148 merged (93.1%) • 5 open |
-| **PR Reviews** | **108** | Last 12 months |
-| **Repositories** | **22** | 14 owned (1 source, 13 forks) • 8 contributed |
-| **Stars Received** | **1** | Across owned repositories |
-| **Followers / Following** | **3 / 2** | GitHub network |
+| Metric | Count |
+|--------|-------|
+| **Total Contributions** | 0 |
+| **Commits** | 367 |
+| **Repositories** | 0 |
+| **Stars Received** | 0 |
+| **Pull Requests** | 159 |
+| **Issues Created** | 0 |
+| **Followers** | 0 |
+| **Following** | 0 |
 <!-- STATS_END -->
 
 <details>
@@ -62,18 +63,17 @@
 <br/>
 
 <!-- OVERVIEW_START -->
-```text
-Contributions Last Year: 465
+```
+Contributions Last Year: 0
 Commits Authored:        367
-PRs Merged / Total:      148 / 159 (93.1%)
-Tracked Repositories:    22 (14 owned, 8 contributed)
-Owned Stars Earned:      1
+Public Repositories:     0
+Total Stars Earned:      0
 ```
 <!-- OVERVIEW_END -->
 
 <!-- ACTIVITY_START -->
-**2026 Contributions (Last 12 Months):** `465` total  
-**Notable:** `159` PRs (`148` merged) • `108` PR Reviews • `0` Issues Created
+**2026 Contributions (Last 12 Months)**: 0 total  
+**Notable**: 159 PRs | 0 PR Reviews | 0 Issues Created
 <!-- ACTIVITY_END -->
 
 </details>
@@ -83,8 +83,8 @@ Owned Stars Earned:      1
 ## 💻 Top Languages
 
 <!-- LANGUAGES_START -->
-- **Python** `79%` ███████████████░░░░░
-- **Shell** `21%` ████░░░░░░░░░░░░░░░░
+- **Python** 79% ███████████████░░░░░
+- **Shell** 21% ████░░░░░░░░░░░░░░░░
 <!-- LANGUAGES_END -->
 
 ---
@@ -137,8 +137,7 @@ Showing **8** active repositories (out of **22** total tracked: **14** owned, **
 ## 🏆 Achievements & Highlights
 
 <!-- ACHIEVEMENTS_START -->
-- 🦈 **Pull Shark x3** — `148` pull requests successfully merged (`93.1%` merge rate)
-- 🔥 **Longest Contribution Streak** — `5 day(s)` (`22` contributions on `2026-11-19`)
+- 🦈 **Pull Shark x3** — 148 pull requests successfully merged
 <!-- ACHIEVEMENTS_END -->
 
 ---
@@ -159,7 +158,7 @@ Showing **8** active repositories (out of **22** total tracked: **14** owned, **
 <br/><br/>
 
 <!-- UPDATED_START -->
-**Last updated:** `2026-12-10 10:36:59 UTC`
+Last updated: 2026-12-10 10:38:12 UTC
 <!-- UPDATED_END -->
 
 *Automatically refreshed with live GitHub data via `git_tracker.py` & GitHub Actions.*
