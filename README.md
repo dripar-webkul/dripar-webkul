@@ -3,7 +3,7 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=180&section=header&text=Hi%20%F0%9F%91%8B%2C%20I'm%20Dripar&fontSize=42&fontAlignY=35&animation=twinkling&fontColor=ffffff" width="100%" />
 
 <a href="https://github.com/dripar-webkul">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=58A6FF&center=true&vCenter=true&width=650&lines=Full-Stack+%26+PHP+%2F+Laravel+Developer;Building+UnoPim+%26+Open-Source+Connectors;Automating+Workflows+%26+Developer+Tools;Open+to+Collaboration+%26+Contributions" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=58A6FF&center=true&vCenter=true&width=650&lines=Software+Engineer;Building+UnoPim+%26+Open-Source+Connectors;Automating+Workflows+%26+Developer+Tools;Open+to+Collaboration+%26+Contributions" alt="Typing SVG" />
 </a>
 
 <br/>
