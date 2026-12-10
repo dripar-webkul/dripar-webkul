@@ -207,15 +207,15 @@
           <span>${l.percentage}%</span>
         </div>`).join("");
 
-      const reposHtml = (data.tracked_repos || data.top_repos || []).map(r => {
+      const reposHtml = (data.top_repos || []).map(r => {
         const typeLabel = r.is_owned ? (r.is_fork ? "Fork" : "Owned") : "Contributed";
         return `
           <tr>
             <td><a href="${escapeHtml(r.url)}" target="_blank" rel="noreferrer">${escapeHtml(r.name)}</a></td>
             <td>${escapeHtml(typeLabel)}</td>
             <td>${escapeHtml(r.language || "—")}</td>
-            <td><strong>${r.commits ?? 0}</strong></td>
-            <td>${r.prs ?? 0}</td>
+            <td><strong>${r.actual_commits ?? r.commits ?? 0}</strong></td>
+            <td>${r.prs ?? 0} (${r.merged_prs ?? 0} merged)</td>
             <td>${r.reviews ?? 0}</td>
             <td>${r.stars ?? 0}</td>
             <td>${escapeHtml(r.pushed_at || "—")}</td>
@@ -286,7 +286,7 @@
         </div>
 
         <div class="card" style="margin-bottom:24px">
-          <div class="section-title">Repository Tracker (Actual Counts — 12 Months)</div>
+          <div class="section-title">Top Active Repositories (Actual Counts)</div>
           <table>
             <thead>
               <tr>
@@ -294,7 +294,7 @@
                 <th>Type</th>
                 <th>Language</th>
                 <th>Commits</th>
-                <th>PRs</th>
+                <th>PRs (Merged)</th>
                 <th>Reviews</th>
                 <th>Stars</th>
                 <th>Last Push</th>

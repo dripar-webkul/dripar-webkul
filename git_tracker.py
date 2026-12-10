@@ -236,7 +236,9 @@ class GitTracker:
                     "forks": repo_node.get("forkCount", 0),
                     "pushed_at": pushed[:10] if pushed else "—",
                     "commits": 0,
+                    "actual_commits": 0,
                     "prs": 0,
+                    "merged_prs": 0,
                     "reviews": 0,
                     "is_owned": is_owned,
                     "is_fork": is_fork,
@@ -363,6 +365,28 @@ class GitTracker:
             "pull_shark_tier": self._pull_shark_tier(merged_prs),
         })
 
+        for repo in self.data.get("top_repos", []):
+            repo_name = repo["name"]
+            try:
+                c_resp = requests.get(
+                    f"https://api.github.com/search/commits?q=author:{self.username}+repo:{repo_name}",
+                    headers=self.headers,
+                    timeout=10,
+                )
+                if c_resp.ok:
+                    repo["actual_commits"] = max(repo["commits"], c_resp.json().get("total_count", 0))
+                else:
+                    repo["actual_commits"] = repo["commits"]
+            except Exception:
+                repo["actual_commits"] = repo["commits"]
+            try:
+                repo["merged_prs"] = self._search_count(f"author:{self.username}+type:pr+is:merged+repo:{repo_name}")
+            except Exception:
+                repo["merged_prs"] = 0
+            repo["total_activity"] = repo["actual_commits"] + repo["prs"] + repo["reviews"]
+
+        self.data["top_repos"].sort(key=lambda x: (x["total_activity"], x["pushed_at"]), reverse=True)
+
     def fetch_languages(self, limit=6):
         resp = requests.get(
             f"https://api.github.com/users/{self.username}/repos?per_page=100",
@@ -446,29 +470,36 @@ class GitTracker:
         td = self.data["today"]
         wk = self.data["week"]
 
+        badges_block = "\n".join([
+            f"![Contributions](https://img.shields.io/badge/Contributions-{ov['total_contributions']}-58a6ff?style=for-the-badge&logo=github)",
+            f"![Commits](https://img.shields.io/badge/Commits-{ov['commits']}-2ea043?style=for-the-badge&logo=git)",
+            f"![Merged PRs](https://img.shields.io/badge/Merged%20PRs-{ov['merged_prs']}%20({ov['merge_rate']}%25)-a371f7?style=for-the-badge&logo=github)",
+            f"![Pull Shark](https://img.shields.io/badge/Pull%20Shark-{ov['pull_shark_tier']}-d29922?style=for-the-badge&logo=githubsponsors)",
+            f"![Followers](https://img.shields.io/badge/Followers-{ov['followers']}-f778ba?style=for-the-badge&logo=github)",
+        ])
+        content = self._replace_section(content, "BADGES", badges_block)
+
         stats_table = "\n".join([
-            "| Metric | Count |",
-            "|--------|-------|",
-            f"| **Total Contributions** | {ov['total_contributions']} |",
-            f"| **Commits** | {ov['commits']} |",
-            f"| **Repositories** | {ov['repositories']} owned ({ov['owned_source_repos']} source, {ov['owned_fork_repos']} forks) • {ov['contributed_repos']} contributed |",
-            f"| **Stars Received** | {ov['total_stars']} |",
-            f"| **Pull Requests** | {ov['pull_requests']} ({ov['merged_prs']} merged, {ov['merge_rate']}%) |",
-            f"| **Issues Created** | {ov['issues']} |",
-            f"| **Followers** | {ov['followers']} |",
-            f"| **Following** | {ov['following']} |",
+            "| Metric | Count | Details |",
+            "|--------|-------|---------|",
+            f"| **Total Contributions** | **{ov['total_contributions']}** | Last 12 months |",
+            f"| **Total Commits** | **{ov['commits']}** | {ov['year_commits']} in last 12 months |",
+            f"| **Pull Requests** | **{ov['pull_requests']}** | {ov['merged_prs']} merged ({ov['merge_rate']}%) • {ov['open_prs']} open |",
+            f"| **PR Reviews** | **{ov['year_reviews']}** | Last 12 months |",
+            f"| **Repositories** | **{ov['tracked_repos_count']}** | {ov['repositories']} owned ({ov['owned_source_repos']} source, {ov['owned_fork_repos']} forks) • {ov['contributed_repos']} contributed |",
+            f"| **Stars Received** | **{ov['total_stars']}** | Across owned repositories |",
+            f"| **Followers / Following** | **{ov['followers']} / {ov['following']}** | GitHub network |",
         ])
         content = self._replace_section(content, "STATS", stats_table)
 
         tracker_lines = [
             "| Window | Commits | PRs Opened | PRs Merged | PR Reviews | Total Activity |",
-            "|--------|---------|------------|------------|------------|----------------|",
-            f"| **Today ({self.data['today_date']})** | {td['commits']} | {td['prs_opened']} | {td['prs_merged']} | {td['pr_reviews']} | {td['commits'] + td['prs_opened'] + td['pr_reviews'] + td['issues']} |",
+            "|:-------|:-------:|:----------:|:----------:|:----------:|:--------------:|",
+            f"| **Today (`{self.data['today_date']}`)** | {td['commits']} | {td['prs_opened']} | {td['prs_merged']} | {td['pr_reviews']} | {td['commits'] + td['prs_opened'] + td['pr_reviews'] + td['issues']} |",
             f"| **Last 7 Days** | {wk['commits']} | {wk['prs_opened']} | {wk['prs_merged']} | {wk['pr_reviews']} | {wk['contributions']} |",
             f"| **Last 30 Days** | — | — | — | — | {self.data['month']['contributions']} |",
             "",
-            f"- 🔥 **Current Streak:** {ov['current_streak']} day(s) | 🏆 **Longest Streak:** {ov['longest_streak']} day(s) | ⭐ **Best Day:** {ov['best_day']['date']} ({ov['best_day']['contributionCount']} contributions)",
-            f"- 🔀 **PR Breakdown:** {ov['merged_prs']} Merged | {ov['open_prs']} Open | {ov['closed_unmerged_prs']} Closed (Unmerged) | **{ov['merge_rate']}% Merge Rate**",
+            f"> 🔥 **Current Streak:** `{ov['current_streak']} day(s)` &nbsp;|&nbsp; 🏆 **Longest Streak:** `{ov['longest_streak']} day(s)` &nbsp;|&nbsp; ⭐ **Best Day:** `{ov['best_day']['date']}` (`{ov['best_day']['contributionCount']}` contributions)",
         ]
         content = self._replace_section(content, "TRACKER", "\n".join(tracker_lines))
 
@@ -477,53 +508,77 @@ class GitTracker:
             for lang in self.data["languages"]:
                 bar_length = max(1, lang["percentage"] // 5)
                 bar = "█" * bar_length + "░" * (20 - bar_length)
-                lang_lines.append(f"- **{lang['name']}** {lang['percentage']}% {bar}")
+                lang_lines.append(f"- **{lang['name']}** `{lang['percentage']}%` {bar}")
             content = self._replace_section(content, "LANGUAGES", "\n".join(lang_lines))
 
         overview_block = "\n".join([
-            "```",
+            "```text",
             f"Contributions Last Year: {ov['total_contributions']}",
             f"Commits Authored:        {ov['commits']}",
             f"PRs Merged / Total:      {ov['merged_prs']} / {ov['pull_requests']} ({ov['merge_rate']}%)",
-            f"Public Repositories:     {ov['repositories']}",
-            f"Total Stars Earned:      {ov['total_stars']}",
+            f"Tracked Repositories:    {ov['tracked_repos_count']} ({ov['repositories']} owned, {ov['contributed_repos']} contributed)",
+            f"Owned Stars Earned:      {ov['total_stars']}",
             "```",
         ])
         content = self._replace_section(content, "OVERVIEW", overview_block)
 
         now_year = datetime.now(timezone.utc).year
         activity_block = "\n".join([
-            f"**{now_year} Contributions (Last 12 Months)**: {ov['total_contributions']} total  ",
-            f"**Notable**: {ov['pull_requests']} PRs ({ov['merged_prs']} merged) | {ov['year_reviews']} PR Reviews | {ov['issues']} Issues Created",
+            f"**{now_year} Contributions (Last 12 Months):** `{ov['total_contributions']}` total  ",
+            f"**Notable:** `{ov['pull_requests']}` PRs (`{ov['merged_prs']}` merged) • `{ov['year_reviews']}` PR Reviews • `{ov['issues']}` Issues Created",
         ])
         content = self._replace_section(content, "ACTIVITY", activity_block)
 
-        achievements_block = f"- 🦈 **Pull Shark {ov['pull_shark_tier']}** — {ov['merged_prs']} pull requests successfully merged"
+        achievements_block = "\n".join([
+            f"- 🦈 **Pull Shark {ov['pull_shark_tier']}** — `{ov['merged_prs']}` pull requests successfully merged (`{ov['merge_rate']}%` merge rate)",
+            f"- 🔥 **Longest Contribution Streak** — `{ov['longest_streak']} day(s)` (`{ov['best_day']['contributionCount']}` contributions on `{ov['best_day']['date']}`)",
+        ])
         content = self._replace_section(content, "ACHIEVEMENTS", achievements_block)
 
-        repo_lines = [
-            f"Tracking **{ov['tracked_repos_count']}** repositories (**{ov['repositories']}** owned, **{ov['contributed_repos']}** contributed to in last 12 months):",
+        active_repos = self.data.get("top_repos", [])
+        repo_header = [
+            f"Showing **{len(active_repos)}** active repositories (out of **{ov['tracked_repos_count']}** total tracked: **{ov['repositories']}** owned, **{ov['contributed_repos']}** contributed):",
             "",
-            "| Repository | Language | Commits | PRs | Reviews | Stars | Last Push |",
-            "|------------|----------|---------|-----|---------|-------|-----------|",
+            "| Repository | Language | Commits | PRs (Merged) | Reviews | Stars | Last Push |",
+            "|:-----------|:---------|:-------:|:------------:|:-------:|:-----:|:---------:|",
         ]
-        for repo in self.data.get("tracked_repos", [])[:15]:
-            repo_lines.append(
-                f"| [{repo['name']}]({repo['url']}) | {repo['language']} | {repo['commits']} | {repo['prs']} | {repo['reviews']} | {repo['stars']} | {repo['pushed_at']} |"
-            )
+        top_repo_rows = [
+            f"| [{r['name']}]({r['url']}) | {r['language']} | {r.get('actual_commits', r['commits'])} | {r['prs']} ({r.get('merged_prs', 0)}) | {r['reviews']} | {r['stars']} | {r['pushed_at']} |"
+            for r in active_repos[:5]
+        ]
+        more_repo_rows = [
+            f"| [{r['name']}]({r['url']}) | {r['language']} | {r.get('actual_commits', r['commits'])} | {r['prs']} ({r.get('merged_prs', 0)}) | {r['reviews']} | {r['stars']} | {r['pushed_at']} |"
+            for r in active_repos[5:]
+        ]
+        repo_lines = repo_header + top_repo_rows
+        if more_repo_rows:
+            repo_lines += [
+                "",
+                "<details>",
+                f"<summary><b>📂 View all {len(active_repos)} active repositories</b></summary>",
+                "<br/>",
+                "",
+                "| Repository | Language | Commits | PRs (Merged) | Reviews | Stars | Last Push |",
+                "|:-----------|:---------|:-------:|:------------:|:-------:|:-----:|:---------:|",
+                *more_repo_rows,
+                "",
+                "</details>",
+            ]
         content = self._replace_section(content, "REPOS", "\n".join(repo_lines))
 
-        pr_lines = [
+        recent_prs = self.data.get("recent_prs", [])
+        pr_header = [
             "| Pull Request | Repository | Status | Created |",
-            "|--------------|------------|--------|---------|",
+            "|:-------------|:-----------|:------:|:-------:|",
         ]
-        for pr in self.data.get("recent_prs", [])[:5]:
+        pr_rows = []
+        for pr in recent_prs[:8]:
             badge = "🟣 MERGED" if pr["state"] == "MERGED" else ("🟢 OPEN" if pr["state"] == "OPEN" else "🔴 CLOSED")
             title = pr["title"].replace("|", "\\|")
-            pr_lines.append(f"| [{title}]({pr['url']}) | `{pr['repo']}` | {badge} | {pr['created_at']} |")
-        content = self._replace_section(content, "PRS", "\n".join(pr_lines))
+            pr_rows.append(f"| [{title}]({pr['url']}) | `{pr['repo']}` | {badge} | {pr['created_at']} |")
+        content = self._replace_section(content, "PRS", "\n".join(pr_header + pr_rows))
 
-        content = self._replace_section(content, "UPDATED", f"Last updated: {self.data['updated_at']}")
+        content = self._replace_section(content, "UPDATED", f"**Last updated:** `{self.data['updated_at']}`")
         self.readme_path.write_text(content, encoding="utf-8")
 
     def run(self):
