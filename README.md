@@ -49,7 +49,7 @@
 | Metric | Count |
 |--------|-------|
 | **Total Contributions** | 0 |
-| **Commits** | 369 |
+| **Commits** | 370 |
 | **Repositories** | 0 |
 | **Stars Received** | 0 |
 | **Pull Requests** | 159 |
@@ -65,7 +65,7 @@
 <!-- OVERVIEW_START -->
 ```
 Contributions Last Year: 0
-Commits Authored:        369
+Commits Authored:        370
 Public Repositories:     0
 Total Stars Earned:      0
 ```
@@ -83,8 +83,9 @@ Total Stars Earned:      0
 ## 💻 Top Languages
 
 <!-- LANGUAGES_START -->
-- **Python** 79% ███████████████░░░░░
-- **Shell** 21% ████░░░░░░░░░░░░░░░░
+- **Python** 74% ██████████████░░░░░░
+- **HTML** 21% ████░░░░░░░░░░░░░░░░
+- **Shell** 5% █░░░░░░░░░░░░░░░░░░░
 <!-- LANGUAGES_END -->
 
 ---
@@ -158,7 +159,7 @@ Showing **8** active repositories (out of **22** total tracked: **14** owned, **
 <br/><br/>
 
 <!-- UPDATED_START -->
-Last updated: 2026-12-10 10:42:57 UTC
+Last updated: 2026-12-10 13:11:31 UTC
 <!-- UPDATED_END -->
 
 *Automatically refreshed with live GitHub data via `git_tracker.py` & GitHub Actions.*
